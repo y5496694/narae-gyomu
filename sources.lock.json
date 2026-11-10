@@ -4,14 +4,14 @@
     {
       "name": "narae_browser",
       "repository": "https://github.com/y5496694/narae_browser",
-      "commit": "a80509117c28c829a31e29f8be77d8ccf1ea182b",
+      "commit": "8f8432ca9017c0f557f6ea0921b3a3c5326c1912",
       "files": {
         ".gitattributes": "61ed2c4effbbe5060e2a745e9e8416080aa5cc7bc0e3eda2cd1bc7feefc994ff",
         ".github/workflows/ci.yml": "901e942fea38d45918637af7b03506baa6bbc6faff25f74e57e55d51f84d7f29",
         ".gitignore": "b82417921596a13b70f8d61dd608c4456ae5c3fd395f62a52a6a1f65ecff8ffb",
         "AGENTS.md": "95bbbd88fb38b3c77149f3a7980a96dd1500a3bd7fb1bcba7a86a6ae8a107e58",
         "bin/narae-browser.mjs": "caac0244b57ec2f857b6ca611adc01a8936948b55af38f22d916e08b61a94bd5",
-        "docs/dialogs-and-portal.md": "f08a128bad048076fd1960f5d1e08ac83627203122b9ca947ad6b6156803edef",
+        "docs/dialogs-and-portal.md": "9c6eadd47097f8083cb617b8b5055df2abfb2e267180520248beac87032dafa4",
         "docs/implementation-plan.md": "7b76a011d9ef5bf212ff930e6c9810f0d176a0851d1ce270cab3e3e6a335a018",
         "docs/live-smoke.json": "c12880c70ced33888769b4d2012a2bdd148cae33cef2c09e9d723b2575b347a8",
         "docs/local-models.md": "b93af71b47c4fc05f91d476d084a049ba4ff355c347693746f6e0aea5b3e0625",
@@ -21,10 +21,10 @@
         "package-lock.json": "bdab66fbcbb7d919ac5fe340e6d5eea6e116e5392580cc59703f4596b8f543e1",
         "package.json": "24ed88646a7bf6d3f713239ef7f64ec3991d65cc05717899d4d7260b54368311",
         "README.md": "232c626140cfc9bc33739075a8f10d5a2f806c0913af0b009c0a151fdb1f65c9",
-        "SKILL.md": "69dbee4b0e4f9c77e6fab063ea6bcec153fb45e72f74e9db81d2569256f9d22b",
+        "SKILL.md": "7c9582b13d8c550ab962bc3cd1cea810ba206ae0a77e159936c0cb52d30443e7",
         "src/agent-contract.mjs": "b6a700d81219017f57731abe69bad77a4d8890e4e3c176e15f61df080b6ad590",
         "src/agent.mjs": "f56e7ea59ecbb22f786b8377b993d2aacdf69a979f97e3d6a77d9a64a9ad6b5a",
-        "src/browser.mjs": "4cb93d5ad6c197951a537a1cc845b2b0fe40cc008e84f83e347b7fdd50730f2a",
+        "src/browser.mjs": "710a53d449cc484e6405d7fe8ac265dc269773af6ab14a81a18ee96ff43330e8",
         "src/existing-browser.mjs": "072d88fffcace0f4e6629bab428157d6455908f39ea6d45163e93bef07319097",
         "src/extension-host.mjs": "35b53cfc7061163e09d81ee03ca7b5bcc061628e25be3363842592d8cde6922b",
         "src/extension-tabs.mjs": "65fe2e7704976d39b2d16af996b98e787b89c692bec11bbaf5a646446191cc17",
@@ -43,6 +43,7 @@
         "tests/extractive.test.mjs": "db6384f3af463d93a5b29e54a40ce935653da097e7f220214c21766144dfa710",
         "tests/inspection.e2e.mjs": "a4235f6ad5468280c7573cf53cd3dee200118b32716eb2d428b31da2d2bb0ab3",
         "tests/model.test.mjs": "3e43b199f89656c1a2d73649e0bb1a109a2c94f3f8df2ffbd1cc9c410fa543e1",
+        "tests/snapshot.e2e.mjs": "24bae16ca4822ba865152ab9f36e1fa0568636d27f6a6cb38d5098744ca48e68",
         "tools/verify-live.mjs": "e899a114df9dfd418d10d7b72401eafd7cd1b74a40794962d400d2948b5dac05"
       }
     },
@@ -493,7 +494,7 @@
     {
       "name": "narae_gyomoo_portal",
       "repository": "https://github.com/y5496694/narae_gyomoo_portal",
-      "commit": "2ea928caf9a49976b8ab206fdcbddc4a7ca77b07",
+      "commit": "26ea8d0952648e6ce9ecc41fb577fa4e7acd09a1",
       "files": {
         ".gitattributes": "c4d8df0f5314d4a4be874ce7a929543f353d5ae841174fae175ef31ecf9c5d50",
         ".github/workflows/final-actions.yml": "b69a8fe6120e13474881d501df2ad02bb8b8518cf3ada2b507e50b1e42d4ff0d",
@@ -515,8 +516,8 @@
         "skills/narae-gyomu-edufine/references/wxs-cli.md": "755376fb99df177d89919a9a084993c647ca60de7d9ac6eb537a6a25f066ffd1",
         "skills/narae-gyomu-edufine/SKILL.md": "2e42480633224ba2103043af8da8c8f1c61e735758e8bd75237566af4d3142a7",
         "skills/narae-gyomu-neis/agents/openai.yaml": "a958e1cc2f284035ab49cd44185030da56f25a1cb4ab584dd20cd4b7a469d05e",
-        "skills/narae-gyomu-neis/references/leave-draft.md": "21a13a6f20183a031da47469da275eae797a5a1b162f6e6909722642fb166bf0",
-        "skills/narae-gyomu-neis/SKILL.md": "01c6ad927e65e4382e275da00665fce92311b51ea351e0e7072981e178c0a6ba",
+        "skills/narae-gyomu-neis/references/leave-draft.md": "d7f712c19e3e618851ceb39d9a48c37c01d09f2f114a6e90898bc19b33a212b0",
+        "skills/narae-gyomu-neis/SKILL.md": "9648208c849e568c8f81a89055308aeb705241c7c5daff61b832ee66a873e943",
         "skills/narae-gyomu-work-portal/agents/openai.yaml": "93be3677cc873216496a256bf587fa6a87e8116daae776039dccea6401e1651a",
         "skills/narae-gyomu-work-portal/references/local-certificate.md": "979cfb7cb3208c6d8d701fa0f1e008ba7c659ddc4fedfbf267ea59aabe1f2236",
         "skills/narae-gyomu-work-portal/references/login.md": "e25e9a73d16c0f1e3551f1b9bbfa978d459db97c5d3eebe65229d1b1f7869770",

@@ -102,20 +102,26 @@ export class SchoolBrowser extends BrowserEngine {
     const result = await this.scope().evaluate(({limit, chars, offset, filter, version, selector}) => {
       const visible = e => {const s = getComputedStyle(e), r = e.getBoundingClientRect(); return s.display !== 'none' && s.visibility !== 'hidden' && r.width > 0 && r.height > 0;};
       const nodes = [...document.querySelectorAll(selector || 'a[href],button,input:not([type=hidden]),textarea,select,[role=button],[role=link],[role=treeitem],[role=tab],[role=menuitem],[role=gridcell],[role=option],[role=combobox],[role=checkbox],[role=radio],[class*="tree" i],[contenteditable=true]')];
+      const dialogs=[...document.querySelectorAll('dialog[open],[role=dialog],[aria-modal=true]')].filter(visible),root=dialogs.at(-1)||document.body;
+      const expanded=[...root.querySelectorAll('[role=combobox][aria-expanded=true]')].filter(visible),owners=expanded.length===1?(expanded[0].getAttribute('aria-controls')||expanded[0].getAttribute('aria-owns')||'').split(/\s+/).filter(Boolean).map(id=>document.getElementById(id)).filter(Boolean):[];
+      const boxes=[...document.querySelectorAll('[role=listbox]')].filter(e=>visible(e)&&(!owners.length||owners.some(owner=>owner===e||owner.contains(e)))&&e.querySelector('[role=option]')),lists=boxes.filter(box=>!boxes.some(child=>child!==box&&box.contains(child))),popup=new Set(expanded.length===1&&lists.length===1?[...lists[0].querySelectorAll('[role=option]')].filter(visible):[]);
+      const ordered=[...nodes.filter(e=>popup.has(e)),...nodes.filter(e=>!popup.has(e))];let popupMatches=0;
       const elements = [];
-      for (const e of nodes) {
+      for (const e of ordered) {
         if (!visible(e)) continue;
         const tag = e.tagName.toLowerCase(), type = e.getAttribute('type') || '';
         const label = (e.getAttribute('aria-label') || (/^(button|submit)$/.test(type) ? e.value : '') || e.labels?.[0]?.innerText || e.getAttribute('placeholder') ||
           e.innerText || e.getAttribute('title') || e.getAttribute('name') || '').replace(/\s+/g, ' ').trim().slice(0, 180);
         if (filter && !label.includes(filter)) continue;
         const ref = `${version}/e${elements.length + 1}`;
+        if(popup.has(e))popupMatches++;
         e.setAttribute('data-narae-ref', ref);
         elements.push({ref, role: e.getAttribute('role') || (tag === 'a' ? 'link' : tag === 'input' ? 'textbox' : tag),
           label, tag, type, id: e.id || '', classes: e.className?.baseVal ?? String(e.className || ''),
           disabled: Boolean(e.disabled) || e.getAttribute('aria-disabled') === 'true',
           ...(e.hasAttribute('aria-expanded') ? {expanded: e.getAttribute('aria-expanded') === 'true'} : {}),
           ...(e.hasAttribute('aria-selected') ? {selected: e.getAttribute('aria-selected') === 'true'} : {}),
+          ...(e.getAttribute('role')==='combobox'?{display:e.innerText.slice(0,180)}:{}),
           ...(tag === 'a' ? {href: e.href} : {}),
           ...(['input', 'textarea', 'select'].includes(tag) ? {value: type === 'password' ? '[비밀번호]' : e.value} : {}),
           ...(['checkbox', 'radio'].includes(type) ? {checked: e.checked} : {}),
@@ -123,7 +129,8 @@ export class SchoolBrowser extends BrowserEngine {
       }
       return {url: location.href, title: document.title, text: (document.body?.innerText || '').slice(0, chars),
         elements: elements.slice(offset, offset + limit), totalElements: elements.length,
-        hasMore: elements.length > offset + limit, nextOffset: offset + limit};
+        offset,limit,hasMore: elements.length > offset + limit, nextOffset: elements.length > offset + limit?offset+limit:null,
+        selection:popupMatches?{label:(expanded[0].getAttribute('aria-label')||expanded[0].innerText||'').replace(/\s+/g,' ').trim().slice(0,180),optionCount:popup.size}:null};
     }, {version, limit: bound(args.limit, 1, 100, 35), chars: bound(args.chars, 100, 12000, 2000),
       offset: bound(args.offset, 0, 10000, 0), filter: args.filter || '', selector: args.selector || ''});
     for (const entry of result.elements) this.refs.set(entry.ref, entry);
