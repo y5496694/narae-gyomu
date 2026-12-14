@@ -7,6 +7,7 @@ import {createRequire} from 'node:module';
 import {APP, HOME, DATA, TMP, OUTPUTS, Fault, readJSON, writeJSON, outputPath} from './paths.mjs';
 import {run, digest} from './process.mjs';
 import {SchoolBrowser} from './school-browser.mjs';
+import {portalOptions} from './wxs-profile.mjs';
 import {browserPath} from '../packages/narae_browser/src/browser.mjs';
 import {WxsCapture} from './wxs-capture.mjs';
 
@@ -175,7 +176,8 @@ export class Tools {
         if(a.operation==='status')return portalLogin.loadProfile('Status',cfg,signal);
         await this.browserCall({action:'snapshot'});
         if(this.portalLoginBrowser!==this.browser){this.portalLoginBrowser=this.browser;this.portalLoginState={};}
-        try{return await portalLogin.login(a,{cfg,browser:this.browser,state:this.portalLoginState,signal,readProfile:portalLogin.loadProfile});}
+        const loginOptions = await portalOptions(this.browser,cfg,a);
+        try{return await portalLogin.login(loginOptions,{cfg,browser:this.browser,state:this.portalLoginState,signal,readProfile:portalLogin.loadProfile});}
         catch(error){if(signal?.aborted)throw new Fault('CANCELLED','로그인을 중단했습니다.');return {authenticated:false,complete:false,stage:'runtime_unconfirmed',message:'로그인 경로를 확인하지 못했습니다. 현재 독립 브라우저를 보존합니다.'};}
       }
       case 'browser': return this.browserCall(a);
@@ -326,5 +328,5 @@ export class Tools {
       default: throw new Fault('UNKNOWN_TOOL', '공개 schema에 없는 도구입니다: ' + name);
     }
   }
-  async close() {for(const child of this.viewers)child.kill();this.viewers.clear();await this.browser?.browser?.close(); this.browser = null;}
+  async close() {for(const child of this.viewers)child.kill();this.viewers.clear();await this.browser?.browser?.close(); await this.browser?.wxsCleanup; this.browser = null;}
 }

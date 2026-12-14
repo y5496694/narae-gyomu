@@ -1,6 +1,7 @@
 // Extend the frozen Narae browser engine with school iframe/form observations.
 import {BrowserEngine, bound, Fault} from '../packages/narae_browser/src/browser.mjs';
 import {createHash} from 'node:crypto';
+import {configuredWxs, startWxsBrowser} from './wxs-profile.mjs';
 
 function finalDOM(element) {
   const visible = e => {const r=e.getBoundingClientRect(),s=getComputedStyle(e);return r.width>0&&r.height>0&&s.display!=='none'&&s.visibility!=='hidden';};
@@ -50,7 +51,13 @@ export class SchoolBrowser extends BrowserEngine {
     this.context.on('page', watch);
     for (const page of this.context.pages()) watch(page);
   }
-  async start(options) {const result = await super.start(options); this.installFinalDialogs(); return result;}
+  async start(options = {}) {
+    this.wxsAutoOpen = (options.connection ?? 'isolated') === 'isolated' &&
+      !this.attached && !this.policy && await configuredWxs();
+    const result = this.wxsAutoOpen ? await startWxsBrowser(this,options) : await super.start(options);
+    this.installFinalDialogs();
+    return result;
+  }
   async withFinalState(result) {return {...result,finalState:finalDigest(await this.scope().evaluate(finalDOM))};}
   async finalClick(command, entry, operation) {
     if (operation === 'unsupported') throw new Fault('UNSUPPORTED_FINAL_ACTION', '발송·삭제·공람 처리는 이번 지원 범위가 아닙니다.');
