@@ -29,7 +29,7 @@ narae-gyomu chat "도구 준비 상태를 확인해줘" --json
 
 | 요청 | 실제 도구 | 확인할 절차 |
 |---|---|---|
-| 웹 탐색·업무포털 화면 | `browser`, `portal.open`, `portal.login` | `skill.read`의 portal/neis/edufine |
+| 웹 탐색·업무포털 화면 | `browser`, `portal.open`, `portal.access`, `portal.login` | `skill.read`의 portal/neis/edufine |
 | HWP/HWPX 읽기·요약·작성·편집 | `hangul.inspect/create/edit/run` | hangul, hangul-jobs |
 | 교직원 찾기·쪽지·대화·연락 | `cbe.search/notes/chats/prepare` | cbe |
 | 열린 공문 본문·첨부·기안 후보 조회·입력·임시저장 | `wxs`, `wxs.read/options/prepare/save` | wxs |
@@ -39,6 +39,8 @@ narae-gyomu chat "도구 준비 상태를 확인해줘" --json
 자세한 인자 배열·파일 작업 예시는 [CLI](references/cli.md), 실제 업무의 확인 순서는 [워크플로](references/workflows.md)를 읽는다. 원본 영역별 스킬과 그 참조문서는 `skill.read`로 읽을 수 있다. 도구가 지원하지 않는 처리를 성공했다고 말하지 않는다.
 
 ## 파일·업무 상태 보존
+
+사용자가 업무 사이트의 로컬 앱 연결을 맡긴 경우 첫 방문 전에 `portal.open {"systems":["edufine"],"allow_local_access":true}`로 포털을 연다. 나이스 업무에는 `neis`를 지정한다. 기존 전용 세션이나 직접 로그인한 창에서 보안 프로그램 미설치 안내가 뜨면 먼저 `portal.access {"systems":["edufine"],"allow_local_access":true}`로 연결만 준비한다. 이 명령은 페이지 이동이나 인증서 제출을 하지 않는다. `prepared:true`와 대상 출처를 확인한 뒤 기존 화면의 메인페이지 이동을 사용한다. 이미 열려 있는 사이트 안내는 실제 문구와 ID를 대조한다. 로그인 명령 반복, 개인 브라우저 조작, 프로그램 설치로 대신하지 않는다. 새 전용 브라우저 프로세스에서는 다시 준비한다. 권한 범위는 등록된 해당 교육청의 HTTPS 업무포털과 요청한 시스템에 한정한다.
 
 - HWP/HWPX는 읽을 때도 나래한글 엔진을 실제 호출한다. 자체 ZIP/XML 파서·임의 COM 코드로 대체하지 않는다. 문단 ID·표·해시와 경고를 근거로 사용하며 한컴오피스 한글의 설치와 나래 한글 오피스 설치.cmd 실행이 필요하다.
 - 입력 파일은 `chat --file` 또는 `tool call ... --file`로 지정한다. 수정은 새 파일에 저장하며 기존 파일을 덮어쓰지 않는다. 출력·모델·캐시·기록은 기본 D:\Codex에 둔다.

@@ -1,3 +1,4 @@
+import {schoolOrigins, prepareSchoolAccess} from './domain-school-access.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
@@ -14,6 +15,7 @@ import {WxsCapture} from './wxs-capture.mjs';
 const hangulRoot = path.join(APP, 'packages/Narae_hangul_office/skills/narae-hangul-office');
 const officeRoot = () => process.env.NARAE_OFFICE_ROOT || readJSON(path.join(process.env.CODEX_HOME||path.join(process.env.USERPROFILE||'.','.codex'),'skills/narae-hangul-office/runtime.json'),{}).officeRoot || path.join(process.env.LOCALAPPDATA||'.','Programs/NaraeHangulOffice');
 const portalRoot = path.join(APP, 'packages/narae_gyomoo_portal/skills');
+const regional = createRequire(import.meta.url)(path.join(portalRoot,'narae-gyomu-work-portal/scripts/regions.cjs'));
 const portalLogin = createRequire(import.meta.url)(path.join(portalRoot,'narae-gyomu-work-portal/scripts/portal-login.cjs'));
 const cbeEntry = path.join(APP, 'packages/CBE_CLI/cli.mjs');
 const wxsEntry = path.join(portalRoot, 'wxs-cli/scripts/wxs_cli.py');
@@ -82,13 +84,16 @@ export class Tools {
     if(!this.windows.has(id))throw new Fault('WXS_WINDOW_NOT_OBSERVED','먼저 wxs windows로 현재 창을 확인하세요.');
     return String(hwnd);
   }
-  async browserCall(args) {
+  async ensureBrowser() {
     if (!this.browser) {
       this.browser = new SchoolBrowser();
       try {await this.browser.start({headed: this.headed});}
       catch (e) {this.browser = null; throw e;}
     }
-    return this.browser.execute(args);
+    return this.browser;
+  }
+  async browserCall(args) {
+    return (await this.ensureBrowser()).execute(args);
   }
   pendingAction(kind, args, preview) {
     const id = crypto.randomUUID();
@@ -157,9 +162,17 @@ export class Tools {
         return {area: a.area, text: text.slice(offset, offset + 5000), nextOffset: offset + 5000,
           hasMore: text.length > offset + 5000, totalChars: text.length};
       }
+      case 'portal.access':
       case 'portal.open': {
-        const config = readJSON(path.join(DATA, 'portal.json'), readJSON(path.join(portalRoot, 'narae-gyomu-work-portal/references/portal.json')));
-        const url = config.portal_url;
+        if (Object.keys(a).some(key => !['systems','allow_local_access'].includes(key)))
+          throw new Fault('PORTAL_ACCESS_ARGUMENTS','systems와 allow_local_access만 지정하세요.');
+        const config = readJSON(path.join(DATA, 'portal.json'), {});
+        const cfg = portalLogin.config(DATA);
+        const url = config.portal_url ?? cfg.portalUrl;
+        const origins = schoolOrigins(regional, cfg, a, url);
+        if (origins.length) await prepareSchoolAccess(await this.ensureBrowser(), origins);
+        if (name === 'portal.access')
+          return {prepared: origins.length > 0, origins, credentialAttempted: false};
         if (!/^https:\/\//.test(url)) throw new Fault('PORTAL_URL', '교육청 업무포털의 확인된 HTTPS 주소가 필요합니다.');
         if (this.browser) {
           const tabs = await this.browserCall({action:'tabs'}), host = new URL(url).hostname;
@@ -169,11 +182,15 @@ export class Tools {
         return this.browserCall({action:'open',url});
       }
       case 'portal.login': {
-        if(Object.keys(a).some(k=>!['operation','systems'].includes(k)) || !['status','login'].includes(a.operation) ||
-          a.systems && (!Array.isArray(a.systems)||a.systems.some(s=>!['neis','edufine'].includes(s))||new Set(a.systems).size!==a.systems.length))
+        if(Object.keys(a).some(k=>!['operation','systems','allow_local_access'].includes(k)) || !['status','login'].includes(a.operation) ||
+          a.allow_local_access!==undefined && typeof a.allow_local_access!=='boolean' ||
+          a.systems!==undefined && (!Array.isArray(a.systems)||a.systems.some(s=>!['neis','edufine'].includes(s))||new Set(a.systems).size!==a.systems.length))
           throw new Fault('PORTAL_LOGIN_ARGUMENTS','operation은 status/login, systems는 neis/edufine 배열만 지정하세요. 인증정보를 인자로 넣지 않습니다.');
         const cfg=portalLogin.config(DATA);
         if(a.operation==='status')return portalLogin.loadProfile('Status',cfg,signal);
+        const origins = schoolOrigins(regional, cfg, a);
+        if (origins.length && !this.browser?.attached)
+          await prepareSchoolAccess(await this.ensureBrowser(), origins);
         await this.browserCall({action:'snapshot'});
         if(this.portalLoginBrowser!==this.browser){this.portalLoginBrowser=this.browser;this.portalLoginState={};}
         const loginOptions = await portalOptions(this.browser,cfg,a);

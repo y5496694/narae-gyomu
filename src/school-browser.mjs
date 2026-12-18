@@ -1,3 +1,4 @@
+import {prepareSchoolAccess} from './domain-school-access.mjs';
 // Extend the frozen Narae browser engine with school iframe/form observations.
 import {BrowserEngine, bound, Fault} from '../packages/narae_browser/src/browser.mjs';
 import {createHash} from 'node:crypto';
@@ -56,6 +57,7 @@ export class SchoolBrowser extends BrowserEngine {
       !this.attached && !this.policy && await configuredWxs();
     const result = this.wxsAutoOpen ? await startWxsBrowser(this,options) : await super.start(options);
     this.installFinalDialogs();
+    if (this.schoolAccess?.length) await prepareSchoolAccess(this, this.schoolAccess);
     return result;
   }
   async withFinalState(result) {return {...result,finalState:finalDigest(await this.scope().evaluate(finalDOM))};}
